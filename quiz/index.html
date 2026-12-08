@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기계공작법응용 기말 퀴즈</title>
+<meta name="claude:search" content="기계공작법응용 기말고사 대비 4지선다 퀴즈. 소성가공, 용접, 열처리 문제를 한 문제씩 풀고 바로 채점과 해설을 본다. OMR 답안지처럼 생긴 보기 버튼과 진행 막대가 있고, 틀린 문제만 다시 풀거나 새 문제 10개를 받을 수 있다. 문제 은행, 시험 대비 플래시카드와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 직전 친구끼리 푸는 문제지. 차분하고 또렷하게.
+   IDEA: OMR 답안지와 시험지. 보기는 컴퓨터용 사인펜으로 칠하는 동그라미.
+   PICTURE: 문제 카드 자체. 번호 동그라미가 칠해지며 채점된다.
+   COLOUR and TYPE: 종이 흰색, OMR 붉은 선(#c8323c), 감독관 남색(#1d2a5b). Noto Sans KR.
+   LAYOUT: 남색 띠(제목·진행) 아래 한 열의 문제지, 맨 아래 도구 버튼. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f1ea,#12151f);--paper:light-dark(#fffdf8,#1b2030);--ink:light-dark(#1b1f2a,#e9e6df);
+ --mute:light-dark(#5c6170,#a3a8b8);--line:light-dark(#e6c9c9,#3a3346);--omr:light-dark(#c8323c,#f07a80);
+ --navy:light-dark(#1d2a5b,#0b1230);--ok:light-dark(#1f8a4c,#4cc985);--okbg:light-dark(#e3f4ea,#163325);
+ --no:light-dark(#c62828,#ff7b7b);--nobg:light-dark(#fbe6e6,#3a1c20);--hl:light-dark(#fff4c7,#3a3418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--omr);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:16px max(4vw,14px) 14px}
+.hwrap,main{max-width:760px;margin:0 auto}
+h1{margin:0;font-size:clamp(20px,4.6vw,28px);line-height:1.15;font-weight:900;letter-spacing:-.01em}
+.sub{margin:4px 0 12px;color:#c9cfe6;font-size:14px}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ff8a8f;transition:width .3s}
+.stat{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:#dfe3f3;flex-wrap:wrap}
+.stat b{color:#fff}
+main{padding:16px max(4vw,12px) 40px}
+.note{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--hl);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note[hidden]{display:none}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,3.5vw,28px) 20px;
+ box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(0,0,0,.35);
+ background-image:linear-gradient(var(--omr),var(--omr));background-size:3px 100%;background-repeat:no-repeat;background-position:0 0}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap}
+.chip{color:var(--omr);font-weight:700}
+.q{font-size:clamp(17px,2.6vw,19px);font-weight:700;line-height:1.55;margin:4px 0 14px;white-space:pre-line}
+.ai{font-size:13px;color:var(--no);margin:-6px 0 12px}
+.opts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:52px;padding:10px 12px;text-align:left;
+ border:1.5px solid var(--line);border-radius:10px;background:transparent;line-height:1.5}
+.opt:hover:not(:disabled){border-color:var(--omr)}
+.opt:disabled{cursor:default}
+.bub{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--omr);
+ color:var(--omr);font-weight:700;font-size:14px;transition:background .15s}
+.opt .t{padding-top:3px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:var(--nobg)}.opt.no .bub{background:var(--no);border-color:var(--no);color:#fff}
+.exp{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:15px}
+.exp b{display:block;margin-bottom:2px}
+.exp.ok b{color:var(--ok)}.exp.no b{color:var(--no)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--navy);background:transparent;font-weight:700}
+:root[data-theme=dark] .btn,.btn{border-color:light-dark(#1d2a5b,#8a96c9)}
+.btn.pri{background:light-dark(#1d2a5b,#3b4a8f);color:#fff;border-color:transparent}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:14px}
+.next{margin-left:auto}
+.big{font-size:clamp(44px,12vw,72px);font-weight:900;line-height:1;color:var(--omr);margin:6px 0}
+.wl{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.wl li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.wl small{display:block;color:var(--ok);margin-top:4px}
+.tools{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
+.tools p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.ed{display:grid;gap:14px}
+.ei{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.ei.bad{border-color:var(--no);box-shadow:0 0 0 2px var(--nobg)}
+.ei h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ei label{font-size:13px;color:var(--mute)}
+.ei input[type=text],.ei textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ei textarea{min-height:64px;resize:vertical}
+.cr{display:flex;align-items:center;gap:8px}
+.cr input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.sticky{position:sticky;bottom:0;background:var(--paper);padding:10px 0;border-top:1px solid var(--line)}
+.msg{font-size:14px;color:var(--no);margin:8px 0 0;min-height:1em}
+.msg.okm{color:var(--ok)}
+@media(prefers-reduced-motion:reduce){.bar i,.bub{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+ <h1>기계공작법응용 기말 퀴즈</h1>
+ <p class="sub" id="mode">기본 30문제 · 2장 소성가공, 4장 용접, 5장 열처리</p>
+ <div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="100"><i id="barI"></i></div>
+ <div class="stat"><span id="pos">1 / 30</span><span>정답 <b id="score">0</b></span></div>
+</div></header>
+<main>
+ <p class="note" id="upd" hidden><span>문제가 업데이트됐어요. 지금 풀던 건 그대로 두고, 원할 때 새 문제로 시작하세요.</span><button class="btn sm" id="updGo">새 문제로 처음부터</button></p>
+ <p class="note" id="info" hidden></p>
+ <section class="sheet" id="view" aria-live="polite"></section>
+ <div class="tools" id="tools">
+  <div class="row" style="margin-top:0">
+   <button class="btn sm" id="genBtn">새 문제 만들기</button>
+   <button class="btn sm" id="editBtn" hidden>문제 편집</button>
+  </div>
+  <p id="toolNote">새 문제 만들기: 아직 안 푼 문제 10개를 보기 순서를 섞어 냅니다.</p>
+ </div>
+</main>
+<script id="baseData" type="application/json">[{"sec": "2장 소성가공", "q": "회전하는 roll 사이에 금속재료를 넣어 가압해 두께나 단면적을 줄이고 길이 방향으로 늘리는 가공은?", "c": ["단조", "인발", "압출", "압연"], "a": 3, "e": "압연은 roll 사이에서 가압한다. 인발은 die로 당기고, 압출은 die로 밀어내고, 단조는 hammer나 press로 두드린다. (2-1, p.4)"}, {"sec": "2장 소성가공", "q": "단조온도의 제한에 대한 설명으로 옳지 않은 것은?", "c": ["재질이 변하기 쉬우므로 너무 고온으로 가열하지 않는다", "온도가 낮을수록 내부응력이 적게 남으므로 되도록 낮게 가열한다", "변형될 염려가 있으므로 균일하게 가열한다", "재질 변화를 막기 위해 장시간 가열하지 않는다"], "a": 1, "e": "너무 낮은 온도에서 단조하면 내부응력이 잔류한다. 그래서 적당한 온도로 가열해야 한다. (2-3, p.5)"}, {"sec": "2장 소성가공", "q": "강을 단조할 때 청열취성이 생기므로 주의해야 하는 온도는?", "c": ["727℃ 부근", "300℃ 부근", "1000℃ 부근", "150℃ 부근"], "a": 1, "e": "강은 300℃ 부근에서 청열취성(blue shortness)이 생긴다. 고온이 아니라는 점이 함정이다. (2-3, p.5)"}, {"sec": "2장 소성가공", "q": "압연 roll의 동체(body)가 파손되는 원인으로 옳은 것은?", "c": ["소재의 저온, 압하율의 과도", "진동과 충격, housing 설치 불량", "주물 불량, 소재온도의 불균일", "소재의 과열, roll의 경도 부족"], "a": 0, "e": "동체 파손은 소재 저온과 압하율 과도. 진동·충격은 neck과 동체 경계, 주물 불량은 neck부, 과열·경도 부족은 표면 조대의 원인이다. (2-6, p.12)"}, {"sec": "2장 소성가공", "q": "압출 제품의 특징이 아닌 것은?", "c": ["측면의 내외부에 rib를 둘 수 있다", "치수정밀도와 표면 정도가 높다", "압연제품보다 강도/비중 값이 작다", "절삭성이 양호하다"], "a": 2, "e": "압출 제품은 압연제품보다 강도/비중 값이 크다. (2-8, p.14)"}, {"sec": "2장 소성가공", "q": "전조(form rolling)에 대한 설명으로 옳은 것은?", "c": ["절삭으로 만든 나사보다 강도가 작다", "열간가공이며 chip이 많이 생긴다", "소재와 공구가 넓게 접촉하므로 큰 가공력이 필요하다", "냉간가공이며 소재의 섬유가 절단되지 않아 제품 강도가 크다"], "a": 3, "e": "전조는 냉간가공이다. 섬유가 끊기지 않고, 국부 접촉이라 가공력이 작고, chip이 없어 재료 이용률이 높다. (2-11, 2-12, p.15)"}, {"sec": "2장 소성가공", "q": "blanking 가공에서 소정 치수로 만드는 공구와 shear를 두는 위치로 옳은 것은?", "c": ["die를 소정 치수로 하고 shear도 die에 둔다", "punch를 소정 치수로 하고 shear도 punch에 둔다", "die를 소정 치수로 하고 shear는 punch에 둔다", "punch를 소정 치수로 하고 shear는 die에 둔다"], "a": 0, "e": "blanking은 뽑아낸 blank가 제품이라 die 쪽 치수가 기준이고 shear도 die에 둔다. punching은 반대로 punch 기준, shear도 punch에 둔다. (2-14, p.17)"}, {"sec": "2장 소성가공", "q": "다음 전단가공 중 2차 가공에 속하지 않는 것은?", "c": ["분단(parting)", "shaving", "trimming", "blanking"], "a": 3, "e": "shaving, trimming, 분단은 PDF에서 2차 가공이라고 명시한다. blanking은 소재에서 제품을 처음 뽑아내는 가공이다. (2-15, p.17-18)"}, {"sec": "4장 용접", "q": "가열방식에 따른 분류에서 전기저항용접이 속하는 것은?", "c": ["융접", "압접", "납땜", "경납땜"], "a": 1, "e": "전기저항용접은 가열식 압접이다. spot, seam, projection, upset 용접이 여기에 들어간다. (4-1, p.3)"}, {"sec": "4장 용접", "q": "피복 arc 용접의 장점이 아닌 것은?", "c": ["slag 혼입과 undercut이 거의 생기지 않는다", "장비가 단순하고 저렴하며 이동이 쉽다", "gas 용접보다 기류의 영향을 적게 받는다", "전방향의 용접이 가능하다"], "a": 0, "e": "undercut, slag 혼입, 균열 같은 불연속이 생기기 쉬운 것은 피복 arc 용접의 단점이다. (4-4, 4-5, p.7)"}, {"sec": "4장 용접", "q": "직류 arc 용접에서 전체 발열량의 60~75%가 발생하는 곳은?", "c": ["양극과 음극에 똑같이", "음극(−) 쪽", "양극(+) 쪽", "용접봉의 피복제"], "a": 2, "e": "발열의 60~75%가 양극에서 난다. 그래서 두꺼운 모재를 +(정극성)로 연결한다. (4-7, p.8)"}, {"sec": "4장 용접", "q": "얇은 판이나 녹기 쉬운 비철금속을 직류로 용접할 때 유리한 극성은?", "c": ["역극성(모재를 −로)", "정극성(모재를 +로)", "극성과 관계없다", "교류만 가능하다"], "a": 0, "e": "열이 많이 나는 +극을 용접봉 쪽에 두는 역극성이 얇은 판에 유리하다. (4-7, p.8)"}, {"sec": "4장 용접", "q": "arc 주위에 자력선이 생겨 arc가 정해진 위치를 벗어나는 arc blow가 문제 되는 용접기는?", "c": ["교류 arc 용접기", "직류 arc 용접기", "가포화 reactor형 교류 용접기", "전기저항 용접기"], "a": 1, "e": "직류는 전류가 한쪽 방향으로만 흘러 자력선이 형성되고 arc blow가 생긴다. 극을 바꿔 대처한다. (4-8, p.8-9)"}, {"sec": "4장 용접", "q": "가동부가 없고 원격 조정이 가능한 교류 arc 용접기는?", "c": ["가동 coil형", "가동철심형", "가포화 reactor형", "tap 전환형"], "a": 2, "e": "가포화 reactor형은 직류 여자전류를 늘리고 줄여 전류를 조정하므로 움직이는 부분이 없다. (4-10, p.11)"}, {"sec": "4장 용접", "q": "arc 용접봉 피복제의 역할이 아닌 것은?", "c": ["용접부를 급랭시켜 조직을 미세하게 한다", "공기 중 산소와 질소의 침입을 막는다", "용착금속에 필요한 원소를 보충한다", "좁은 틈에서 작업할 때 절연작용을 한다"], "a": 0, "e": "피복제는 slag를 만들어 용접부의 급랭을 막는다. 급랭을 시키는 것이 아니다. (4-12, p.12-13)"}, {"sec": "4장 용접", "q": "submerged arc 용접(잠호용접)의 단점으로 옳은 것은?", "c": ["용접속도가 수동용접보다 느리다", "spatter가 매우 많이 생긴다", "하향용접 외의 자세는 곤란하다", "두꺼운 판은 용접할 수 없다"], "a": 2, "e": "용제를 뿌려 덮어야 하므로 아래보기 자세 말고는 어렵다. 홈 정밀도가 높아야 하고 장비가 비싼 것도 단점이다. 속도는 수동의 10~20배. (4-15, p.25)"}, {"sec": "4장 용접", "q": "tungsten 전극과 모재 사이에 arc를 일으키고 용가재를 따로 공급하는 불활성 gas arc 용접은?", "c": ["피복 arc 용접", "MIG 용접", "submerged arc 용접", "TIG 용접"], "a": 3, "e": "TIG는 비용극식(비소모식)이다. MIG는 wire 자체가 전극이자 용가재인 용극식이다. (4-17, 4-18, p.26-27)"}, {"sec": "4장 용접", "q": "arc spot 용접을 전기저항 spot 용접과 비교한 설명으로 옳은 것은?", "c": ["한쪽 면에서만 가압하면 된다", "양면에서 300~1000kg으로 가압해야 한다", "spot 사이 거리(pitch)에 제한이 있다", "상판과 하판의 두께 차가 크면 용접할 수 없다"], "a": 0, "e": "arc spot은 손으로 누르는 정도로 한쪽 면에서 가압하고, pitch 제한이 없고, 두께 차가 커도 된다. 나머지 보기는 저항 spot의 특징이거나 틀린 말이다. (4-19, p.30)"}, {"sec": "4장 용접", "q": "두께가 다른 두 판을 projection 용접할 때 돌기(projection)를 만드는 곳은?", "c": ["돌기 없이 평판끼리 용접한다", "얇은 판", "두 판 모두 같은 높이로", "두꺼운 판"], "a": 3, "e": "두께가 다르면 두꺼운 판에, 열전도율이 다르면 열전도율이 큰 판에 돌기를 만든다. (4-22, p.38)"}, {"sec": "4장 용접", "q": "용해 acetylene 용기의 사용상 주의점으로 옳지 않은 것은?", "c": ["안전 valve가 녹지 않도록 용기를 가열하지 않는다", "용기를 바로 세워서 둔다", "통풍이 잘 되고 직사광선이 들지 않는 곳에 둔다", "이음부의 누설은 성냥불을 대어 검사한다"], "a": 3, "e": "이음부는 비눗물로 검사한다. 안전 valve는 70℃에서 녹는다. (4-23, p.41)"}, {"sec": "5장 열처리", "q": "담금질한 강에 인성을 부여하기 위해 A1 변태점 이하로 가열해 냉각하는 열처리는?", "c": ["풀림", "뜨임", "불림", "담금질"], "a": 1, "e": "뜨임은 담금질로 생긴 취성을 줄이고 인성을 준다. 풀림은 연화·내부응력 제거, 불림은 조직 균질화다. (5-1, p.1)"}, {"sec": "5장 열처리", "q": "다음 중 표면경화법이 아닌 것은?", "c": ["청화법", "질화법", "Zn 삼투법", "고주파담금질"], "a": 2, "e": "삼투법은 강의 방식법(부식 방지)으로 분류된다. 표면경화법은 침탄, 질화, 청화, 화염, 고주파, arc 방전 담금질, 산화피막, 심랭처리다. (5-2, 5-3, p.1)"}, {"sec": "5장 열처리", "q": "γ철(γ-Fe)의 결정격자는?", "c": ["조밀육방격자(HCP)", "체심입방격자(BCC)", "면심입방격자(FCC)", "단순입방격자"], "a": 2, "e": "α철과 δ철은 BCC, γ철만 FCC다. (5-4, p.6)"}, {"sec": "5장 열처리", "q": "강의 조직별 경도의 크기를 바르게 나타낸 것은? (A austenite, M martensite, T troostite, S sorbite, P pearlite)", "c": ["A \u003c M > T > S > P", "A > M > T > S > P", "M \u003c T \u003c S \u003c P", "P > S > T > M > A"], "a": 0, "e": "martensite가 가장 단단하고 austenite는 그보다 무르다. M 다음으로 T, S, P 순이다. (5-8, p.11)"}, {"sec": "5장 열처리", "q": "질량효과(mass effect)의 뜻으로 옳은 것은?", "c": ["탄소량이 많을수록 담금질 경도가 커지는 현상", "물체의 크기에 따라 냉각속도가 달라 담금질 효과가 달라지는 현상", "냉각액의 온도가 높을수록 냉각효과가 떨어지는 현상", "가열시간이 길수록 결정입자가 커지는 현상"], "a": 1, "e": "같은 조건이라도 지름이 클수록 냉각이 느려 담금질 효과가 작다. 내부는 외부보다 효과가 낮다. (5-10, p.12)"}, {"sec": "5장 열처리", "q": "물을 담금질 냉각액으로 쓸 때 냉각효과가 현저히 떨어지기 시작하는 물의 온도는?", "c": ["120℃ 이상", "30℃ 이상", "60℃ 이상", "0℃ 이하"], "a": 1, "e": "물은 30℃만 넘어도 냉각효과가 크게 떨어진다. 기름은 120℃ 정도에서도 변화가 적다. (5-9, p.12)"}, {"sec": "5장 열처리", "q": "풀림(annealing)의 목적이 아닌 것은?", "c": ["표면만 단단하게 만든다", "단조·주조·기계가공에서 생긴 내부응력을 제거한다", "가공이나 열처리로 경화된 재료를 연화시킨다", "재결정 입자를 조질한다"], "a": 0, "e": "표면만 단단하게 하는 것은 표면경화법이다. (5-11, p.15)"}, {"sec": "5장 열처리", "q": "항온열처리에 대한 설명으로 옳은 것은?", "c": ["표면에 탄소를 침투시켜 표면만 경화한다", "항온변태를 이용해 담금질과 뜨임을 동시에 할 수 있다", "0℃ 이하에서 처리해 잔류 austenite를 없앤다", "침탄과 질화를 동시에 진행한다"], "a": 1, "e": "항온열처리는 염욕에서 A1 아래 일정온도로 급랭해 변태시키는 방법이다. 0℃ 이하 처리는 심랭처리, 침탄+질화 동시는 청화법이다. (5-12, p.18)"}, {"sec": "5장 열처리", "q": "침탄용 강의 구비조건이 아닌 것은?", "c": ["저탄소강이어야 한다", "장시간 가열해도 결정입자가 성장하지 않아야 한다", "표면에 결함이 없어야 한다", "고탄소강이어야 한다"], "a": 3, "e": "표면에만 탄소를 넣어 경화시키므로 바탕은 저탄소강이어야 한다. (5-13, p.20)"}, {"sec": "5장 열처리", "q": "열전대 온도계의 원리로 옳은 것은?", "c": ["물체가 내는 복사에너지의 색을 비교한다", "금속의 전기저항이 온도에 따라 변하는 것을 잰다", "서로 다른 두 금속을 접합하고 두 접점의 온도차로 생기는 열기전력을 잰다", "액체가 온도에 따라 팽창하는 길이를 잰다"], "a": 2, "e": "측온접점(열접점)과 기준접점(냉접점)의 온도차로 열기전력이 생긴다. 기준접점 온도를 일정하게 유지한다. (5-18, p.31)"}]</script>
+<script id="notesData" type="application/json">"# 기계공작법응용 기말고사 요점정리 (퀴즈 출제 근거)\n\n출처: 2026-2 기말고사 힌트 PDF가 짚은 페이지. 페이지는 배포 PDF 기준.\n강의 영상 자막은 받지 못해서, 힌트 PDF를 교수님 강조 목록으로 대신 썼다.\n상세 설명은 `기계공작법응용_기말고사_정리.md`, 원문 페이지는 `기말고사_중요페이지.pdf`에 있다.\n\n키워드 번호는 장-순번이다 (예: 4-12 = 4장 12번째).\n\n---\n\n## 제2장 소성가공\n\n| # | 키워드 | 핵심 | 숫자 | 함정 | 쪽 |\n|---|---|---|---|---|---|\n| 2-1 | 소성가공 종류 | 압연(회전 roll 사이로 가압, 두께·단면적 감소, 길이 증가) / 인발(taper die 구멍으로 당겨 선·봉·관) / 단조(hammer·press로 압축·충격, 분리된 부품) / 압출(container 속 소재를 die orifice로 밀어냄, 단면재·관재) | | 압연은 연속된 판·단면재, 단조는 분리된 부품. 인발은 당기고 압출은 민다 | 4 |\n| 2-2 | 단조 정의·분류 | 소성유동 상태에서 정적·동적 압력 → 결정립 미세화, 조직 균일화 + 성형. 강도·인성 큰 제품. 크기: 대물·소물 / 기계: press·hammer / 온도: 열간·냉간 / 형: 자유·형단조 | | | 5 |\n| 2-3 | 단조온도의 제한 | ① 너무 고온·장시간 가열 금지(재질 변화) ② 균일하게 가열(변형 방지) ③ 너무 저온 금지(내부응력 잔류) | 강 청열취성 300℃ 부근. 완료온도는 변태점 직상 750~800℃ | 고온일수록 변형저항이 줄어 쉽지만 제한이 있다. 청열취성은 300℃(고온 아님) | 5 |\n| 2-4 | 단조온도 표 | 탄소강 ingot 1200/800, 고속도강 1250/950, stainless 1300/900, duralumin 550/400, 동 800/700 (최고/완료 ℃) | | | 5 |\n| 2-5 | roll 구조·분류 | neck(축두), wobbler(회전전달부), 동체(body). 평 roll = 판재용, 홈 roll = 형재용. 주철 roll(사형: pearlite, 내외 경도차 적음 / 금형: chilled층 15~40mm), 구상흑연주철, 강철 roll(주강, 단강) | chilled층 15~40mm | 가장 중요한 성질 = 강도와 내마모성, 단강이 비싸지만 양호 | 12 |\n| 2-6 | roll 파손 원인 | 전체: 재질 불량, 열처리 부족, 형상 불량, 과도한 압하율 / neck부: 주물 불량, 소재온도 불균일, roll 조절 불량 / neck-동체 경계: 진동·충격, housing 설치 불량 / 동체: 소재 저온, 압하율 과도 / 표면 조대: 소재 과열, roll 경도 부족 | | 부위별 원인 짝 맞추기가 나오기 쉬움. 동체는 \"저온\", 표면 조대는 \"과열\" | 12 |\n| 2-7 | 압출 | Al·Cu·Mg·Pb와 그 합금. billet을 container에 넣고 ram으로 die orifice에 밀어냄. 보통 열간압출, 연성 큰 재료는 냉간압출 가능. 요즘은 강재·특수강도 | | | 14 |\n| 2-8 | 압출 제품 특징 | ① 압연 여러 번 할 것을 1회로 ② 압연품보다 강도/비중 큼 ③ 절삭성 양호 ④ 치수정밀도·표면 정도 높음 ⑤ 측면 내외부에 rib 가능 | 5가지 | | 14 |\n| 2-9 | 제관 방법 | seamless pipe: 원심주조법(소성가공은 아니지만 seamless라 포함), 압출법, 인발법 / 천공법: Mannesmann 압연천공법 / seamed pipe: 성형 후 접합 | | 원심주조는 소성가공이 아니다 | 14 |\n| 2-10 | Mannesmann | first piercer = 구멍 냄, second piercer = 지름 확대·벽 얇게 | | | 15 |\n| 2-11 | 전조 | 소재나 roll을 회전시켜 공구 표면형상을 각인하는 특수압연. 냉간가공. 제품: 원통 roll, ball, ring, 나사, gear, spline 축, 냉각 fin 관 | | 전조는 열간이 아니라 냉간 | 15 |\n| 2-12 | 전조 특징 | ① 섬유가 끊기지 않아 강도 큼 ② 국부 접촉 → 작은 가공력 ③ chip 없음 → 재료 이용률 높음 ④ 가공경화·치밀한 조직 → 강도 큼 | 4가지 | 절삭나사는 섬유가 끊기고 전조나사는 이어진다 | 15 |\n| 2-13 | die와 punch | 보통 하형 = die, 상형 = punch (반대일 때도 있음). 용도: 전단용(타발·타공) / 성형용(굽힘, drawing, stamping). 작동법: 단식·복식 die | | | 17 |\n| 2-14 | blanking vs punching | blanking: 폐곡윤곽을 뽑아낸 쪽(blank)이 제품, die를 소정 치수로, shear는 die에 / punching: 구멍 뚫린 판이 제품, punch를 소정 치수로, shear는 punch에 | 간극 c: blanking의 punch = 치수−2c, punching의 die = 치수+2c | 어느 쪽에 치수와 shear를 두는지 뒤바꾼 보기 주의. scrap 방지용 stripper | 17 |\n| 2-15 | 전단가공 종류 | 재단(shearing: 직선·원형·이형 절단, shear는 punch에) / notching(한쪽 끝에서 같은 쪽으로 개방) / shaving(간극 작게 해 깎아 미려·정확, 2차) / trimming(drawing 제품 flange 잘라냄, 2차) / 분단(parting, 2차, shear 못 둠 → 강한 holder) / broaching(절삭이지만 press 사용, 구멍 확대) / bridge(blank 사이 최소 여유) | | 2차 가공 = shaving, trimming, 분단. 재단은 끝까지 분리, notching은 한쪽으로 개방 | 17-18 |\n\n## 제4장 용접\n\n| # | 키워드 | 핵심 | 숫자 | 함정 | 쪽 |\n|---|---|---|---|---|---|\n| 4-1 | 용접 분류 | 융접(arc, gas, thermit, 전자beam, electroslag, plasma) / 압접(가열식: gas압접, 단접, 전기저항 / 비가열식: 냉간, 폭발, 초음파) / 납땜(경납, 연납) | | 전기저항용접은 융접이 아니라 압접. 피복 arc는 소모전극 | 3 |\n| 4-2 | 이음형식 | 맞대기, 겹침, 구석(fillet), 모서리, 끝단, 마개(plug) | | | 3 |\n| 4-3 | arc 용어 | 모재, 용가재(filler), 용극식(소모식)=전극이 용가재 겸함, 비용극식(비소모식)=탄소봉/텅스텐 + 용가재 별도 | 전류 50~300A, 10kW 이하. 탄소 arc 4000℃, 금속 arc 3000℃. 개로전압 직류 50~80V, 교류 70~135V | 탄소 arc가 금속 arc보다 뜨겁다. 개로전압은 교류가 더 높다 | 7 |\n| 4-4 | 피복 arc 장점 | 장비 단순·저렴·이동 쉬움, 전극이 용제 자체 공급, gas 용접보다 기류 영향 적음, 전방향 용접 | 산업·보수용접 50% 이상 | | 7 |\n| 4-5 | 피복 arc 단점 | undercut, 불완전 융합, 다공성, slag 혼입, 균열 / arc blow, arc 불안정, spatter 과다, 거친 bead | | | 7 |\n| 4-6 | 부특성·수하특성 | arc는 소전류에서 전류↑ → 전압↓ (부특성). 용접기 외부특성은 수하특성이어야 arc 안정 | | Ohm 법칙과 반대 | 8 |\n| 4-7 | 직류 극성 | 정극성 = 모재 +, 역극성 = 모재 − | 발열 60~75%가 양극(+) | 두꺼운 모재 → 정극성, 얇은 판·비철 → 역극성 | 8 |\n| 4-8 | 직류 용접기 특징 | arc 안정 → 나선봉도 가능. 자력선 → arc blow → 극 바꿔 대처. 발전기식(엔진형은 전원 없는 곳) / 정류기식(selenium·silicon·germanium, 회전부 없음, 무부하 손실 적음, 싸고 수리 쉬움) | | arc blow는 직류의 단점 | 8-9 |\n| 4-9 | 교류 용접기 | 일종의 변압기. 입열 H = 60EI/V [J/cm]. E₁/E₂ = N₁/N₂ = I₂/I₁ | 가동철심형 2차 70~100V | 가포화 reactor형만 가동부 없음·원격조정 가능 | 10-11 |\n| 4-10 | 교류 용접기 종류 | 가동철심형(tap 큰 범위 + 철심 미세조정), 가동 coil형(coil 거리 → reactance), tap 전환형(불편), 가포화 reactor형(직류 여자전류로 조정) | | | 10-11 |\n| 4-11 | 심선 | 지름 1.0~8.0mm, 주로 3~6mm. 연강 모재엔 저탄소 연강봉. Mn 탈산(많으면 경화), P 상온취성, S 고온취성 | 3~6mm | P와 S의 취성 온도를 바꿔 내기 쉬움 | 12 |\n| 4-12 | 피복제 역할 | ① gas로 O₂·N₂ 차단 ② 교류에서 arc 유지 ③ slag로 급랭 방지 ④ 원소 보충 ⑤ 정련 ⑥ 붕사·산화티탄으로 유동성 ⑦ 용적 이동 가속 ⑧ 절연 | 8가지 | 피복제가 \"급랭을 촉진\"한다는 보기는 틀림 | 12-13 |\n| 4-13 | 피복제 종류 | gas 발생식(유기물식): arc 안정, 전자세, 빠름, slag 제거 쉬움, undercut 우려 / slag 생성식(무기물식) / 반 gas 발생식(절충) | | 유기물식=gas 발생식, 무기물식=slag 생성식 | 13 |\n| 4-14 | 특수 arc 용접 | wire 형 용가재 연속 공급 → 기계화·자동화. 종류: 잠호, 불활성 gas(MIG/TIG), CO₂, 원자수소, arc spot, stud | 자동 arc 속도 = 수동의 3~6배 | | 24 |\n| 4-15 | 잠호용접 | 입상 flux 속에서 arc가 안 보임. 상품명 Union melt, Lincoln. 직류·교류 모두. 후판 I형 가능. 탄소강·합금강·stainless 후판 | 속도 = 수동의 10~20배 | 장점: 강도·신뢰도, 고속, 운봉 불필요(재료 절약·변형 적음) / 단점: 하향 외 곤란, 홈 정밀도 필요, 장비 고가. 비철엔 잘 안 씀 | 24-25 |\n| 4-16 | 불활성 gas arc | Ar·He. Al·Mg·Cu·Ni·Ti 합금. 장점: 거의 모든 금속, slag 없음, spatter 적음, 전자세, 두께 범위 넓음 / 단점: 비용 | | 용제 사용 안 함 | 26 |\n| 4-17 | MIG | 용극식(소모식). aircomatic, sigma. 직류 역극성. arc 자기제어. TIG보다 arc 집중·용융 빠름 → 기공·편석 우려, wire 건조 | | MIG가 텅스텐 전극이라는 보기는 틀림 | 26 |\n| 4-18 | TIG | 비용극식(비소모식), 텅스텐 전극. 교류·직류. 정극성 = 용입 깊고 bead 넓음 / 역극성 = 청정작용 → Al(Al₂O₃, 2050℃)도 용제 없이 / 교류 = 혼합, 얕은 용입 | | He는 Ar보다 가벼워 청정효과 적음 | 27 |\n| 4-19 | arc spot | 0.5~5초 arc. plug 용접. 상판 1.0~3.2, 하판 3.2~6.0mm | 저항 spot 가압 300~1000kg | 가압 손으로 충분, 한쪽 면 가압, 두께 차 커도 됨, pitch 제한 없음 | 30 |\n| 4-20 | 전기저항용접 | Q = 0.24 I²Rt. 저전압 1~10V, 대전류 100~100000A. 전극은 동. 저항 = Rc + Rm + Re | | 용접온도는 arc보다 낮다 | 32 |\n| 4-21 | 저항용접 이음형식 분류 | 맞대기, upset 맞대기, flash 맞대기, 겹치기, 점(spot), seam, projection | 7가지 | flash가 upset보다 HAZ 작고 산화물 없음, 빠르고 전력 적음, 이질재료 가능 | 32-34 |\n| 4-22 | projection | 돌기 높이 판두께 1/3. 두께 다른 판 → 두꺼운 판에 돌기, 열전도율 다른 금속 → 열전도율 큰 판에 돌기. pitch 작게 가능, 신뢰도 높음, 빠름 | 1mm 연강: 8000A, 250kg, 1/3초 | 돌기를 \"얇은 판\"에 만든다는 보기는 틀림 | 38 |\n| 4-23 | 용해 acetylene 주의 | 바로 세움·통풍·직사광선 피함 / 이음부 비눗물 검사 / 안전 valve 70℃에서 녹음 → 가열 금지 | 70℃. acetone 1L에 324L(15℃, 15기압) | valve는 동합금 아닌 강철(동과 반응). acetylene 연결구 왼나사 | 41 |\n| 4-24 | acetylene 발생기 | CaC₂ + H₂O → C₂H₂ + Ca(OH)₂ + 31.672kcal. 저압 수주 100~250mm, 중압 300~2000, 고압 2000~15000 | | | 42 |\n| 4-25 | 발생기 구조별 | 투입식(물에 carbide): 순도 좋음, 온도 상승 없음, 다량용, gas 손실·slag 제거 불편 / 주수식(carbide에 물): 자동조절 쉬움, slag 제거 편리, 온도 상승, 순도 낮음 / 침지식: 절충, 자동조절, 온도 상승, 소량용 | | 투입식 = 다량, 침지식 = 소량 | 42-43 |\n| 4-26 | 청정기 | 인화수소·황화수소·암모니아 제거. 주로 화학처리법 | 압력저하 25mmHg 이하 | | 43 |\n| 4-27 | 안전기 | 역화·산소 역류 차단. 발생기와 torch 사이 수봉식 | | 용해 acetylene 사용 시엔 없어도 위험 없음 | 43-44 |\n\n## 제5장 열처리와 표면처리\n\n| # | 키워드 | 핵심 | 숫자 | 함정 | 쪽 |\n|---|---|---|---|---|---|\n| 5-1 | 열처리 4종 | 담금질 = 경화, 뜨임 = 인성, 풀림 = 연성·내부응력 제거, 불림 = 내부응력 제거·조직 균질 | | 뜨임과 풀림 목적을 바꿔 내기 쉬움 | 1 |\n| 5-2 | 표면경화법 | 침탄, 질화, 청화, 화염담금질, 고주파담금질, arc 방전 담금질, 산화피막, 심랭처리 | 8가지 | 삼투법·도금은 방식법이지 표면경화법이 아님 | 1 |\n| 5-3 | 삼투법 종류 | Zn, Al, Cr, Si | 4가지 | | 1 |\n| 5-4 | 결정격자 | BCC: α-Fe, δ-Fe, Mo, W, V, Nb... 강함, 전연성 작음 / FCC: γ-Fe, Cu, Ag, Au, Al, Ni, Pt... 전연성·가공성 좋음 / HCP: Mg, Zn, Be, Cd, Ti... 취약 | 충진율 BCC 68%, FCC 74%, HCP 74% | γ-Fe만 FCC. Al·Cu는 FCC, Mg·Zn은 HCP | 6-7 |\n| 5-5 | 급랭조직 | austenite(γ고용체, 다각형) / martensite(침상, 최고 경도) / troostite(350~400℃ 뜨임, 흑색) / sorbite(500~600℃ 뜨임, troostite보다 인성 큼) | | troostite가 흑색으로 보이는 이유 = 부식이 쉬워서 | 8-9 |\n| 5-6 | 서랭조직 | ferrite(백색, 30HB, 30kg/mm², 강자성) / pearlite(ferrite+Fe₃C 층상, 300HB, 60kg/mm²) / cementite(Fe₃C, 800HB, 40kg/mm², 취성) | | 망상 cementite → 담금균열 → 구상화 풀림 | 9-10 |\n| 5-7 | 공석강 | 0.8%C(본문 일부 0.83%) 전부 pearlite. 아공석 = pearlite+ferrite, 과공석 = pearlite+cementite | | | 10 |\n| 5-8 | 냉각속도와 조직 | 느려질수록 A → M → T → S → P. 경도 A \u003c M > T > S > P | 담금질 온도 = 변태점 + 20~30℃ | austenite가 가장 단단한 게 아님 | 11 |\n| 5-9 | 냉각액 | 비열·열전도도·점성·휘발성·온도에 좌우. 물은 30℃ 넘으면 효과 급감, 기름은 120℃에서도 변화 적음. 약: 기름·비눗물, 강: 염수·NaOH·황산 | 30℃, 120℃ | 흔들어서 증기막 제거 | 12 |\n| 5-10 | 질량효과 | 크기에 따라 냉각속도가 달라 담금질 효과가 다른 현상. 지름 클수록 효과↓, 내부 \u003c 외부, 지름 작을수록 내외부 차↓ | | | 12 |\n| 5-11 | 풀림 | 변태점 위 20~30℃로 가열 후 서랭. 목적: 내부응력 제거, 경화재 연화, 재결정 입자 조질 | | 가열 시 순서: 응력 제거 → 연화 → 재결정 → 입자 성장 | 15 |\n| 5-12 | 항온열처리 | 염욕에서 A₁ 아래 일정온도로 급랭해 변태 → 담금질 + 뜨임 동시. TTT = S곡선 = C곡선. Ms 시작, Mf 끝 | | nose가 오른쪽일수록 경화능 큼 | 18 |\n| 5-13 | 침탄경화 | 연강 표면에 C 침투 후 담금질. 고체·gas 침탄. 조건: 저탄소강, 장시간 가열해도 입자 성장 없음, 표면 결함 없음 | 1000℃, 100~200분, 깊이 0.5~2mm | Cr·Ni·Mo는 침탄↑, C·V·W·Si는 침탄↓. 부분 방지는 동도금 | 20-21 |\n| 5-14 | 청화법 | CN으로 침탄 + 질화 동시. 액체침탄법. 장점: 변형 적음, 온도 조절 쉬움, 산화 방지 / 단점: 비쌈, 층 얕음, gas 유독 | | 침지법 + 살포법 | 22 |\n| 5-15 | 삼투법 상세 | Zn(350~375℃, 0.05mm, 소형·균일) / Al = calorizing(850~950℃, FeAl₃ 취성) / Cr = chromizing(1300~1400℃, 진공·환원성, 묽은 염산·황산엔 약함) / Si = siliconizing(900~1000℃, Si 15%, 0.7mm) | | 이름 짝: calorizing=Al, chromizing=Cr, siliconizing=Si | 26-28 |\n| 5-16 | 가열로 조건 | 온도 조절 쉬움, 노내 온도 균일, 간접가열로 산화·탈탄 없음 | 3가지 | | 28-29 |\n| 5-17 | 염욕로 장단점 | 장점: 산화·탈탄 방지, 전극 간극으로 온도 조절, 균일 가열, 4~5배 빠름, 설비비 적음 / 단점: 부력 때문에 취급 곤란 | 4~5배 | 냉각로로도 사용 | 29 |\n| 5-18 | 열전대 원리 | 다른 두 금속 접합. 측온접점(열접점)과 기준접점(냉접점) 온도차 → 열기전력. 기준접점 온도 일정하게 유지 | | | 31 |\n| 5-19 | 열전대 특성 | 응답 빠름·오차 적음, 0~2600℃(절대) 측정, 좁은 곳 가능, 전기신호라 제어·변환 쉬움, 싸고 구하기 쉬움 | ~2600℃ | K형 공업용 최다, T형 저온·실험실 | 31 |\n"</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L = ["①","②","③","④"];
+const EMBED = JSON.parse($("#baseData").textContent);
+const NOTES = JSON.parse($("#notesData").textContent);
+const clean = s => String(s ?? "").replace(/\*\*/g, "").trim();
+
+function valid(x) {
+  if (!x || typeof x !== "object") return null;
+  const c = Array.isArray(x.c) ? x.c.map(clean) : [];
+  const a = Number(x.a);
+  const q = { sec: clean(x.sec) || "기타", q: clean(x.q), c, a, e: clean(x.e) };
+  if (!q.q || !q.e || c.length !== 4 || c.some(t => !t) || new Set(c).size !== 4) return null;
+  if (!Number.isInteger(a) || a < 0 || a > 3) return null;
+  if (x.ai) q.ai = true;
+  return q;
+}
+const validList = arr => (Array.isArray(arr) ? arr : []).map(valid).filter(Boolean);
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function shuffleChoices(x) {
+  const p = shuffle([0, 1, 2, 3]);
+  return { ...x, c: p.map(i => x.c[i]), a: p.indexOf(x.a) };
+}
+
+let base = validList(EMBED), bank = [];
+let set = [], idx = 0, pick = null, right = 0, wrong = [], label = "", runIsBase = true, pending = null;
+const seen = new Set();
+let db = null, user = null, sample = null, canEdit = false;
+
+function start(list, name, isBase) {
+  set = list; idx = 0; pick = null; right = 0; wrong = []; label = name; runIsBase = !!isBase;
+  $("#mode").textContent = name;
+  $("#upd").hidden = true;
+  render();
+}
+const fresh = () => runIsBase && idx === 0 && pick === null;
+
+function head() {
+  const n = set.length, done = idx + (pick !== null ? 1 : 0);
+  $("#barI").style.width = (n ? done / n * 100 : 0) + "%";
+  $(".bar").setAttribute("aria-valuenow", Math.round(n ? done / n * 100 : 0));
+  $("#pos").textContent = `${Math.min(idx + 1, n)} / ${n}`;
+  $("#score").textContent = right;
+}
+
+function render() {
+  head();
+  if (idx >= set.length) return result();
+  const x = set[idx];
+  const done = pick !== null;
+  let h = `<div class="meta"><span class="chip">${esc(x.sec)}</span><span>${idx + 1}번</span></div>
+   <p class="q">${esc(x.q)}</p>`;
+  if (x.ai) h += `<p class="ai">AI가 만든 문제예요. 틀린 내용이 있을 수 있으니 교재로 확인하세요.</p>`;
+  h += `<ul class="opts">` + x.c.map((t, i) => {
+    const cls = done ? (i === x.a ? " ok" : i === pick ? " no" : "") : "";
+    return `<li><button class="opt${cls}" data-i="${i}"${done ? " disabled" : ""}><span class="bub">${L[i]}</span><span class="t">${esc(t)}</span></button></li>`;
+  }).join("") + `</ul>`;
+  if (done) {
+    const ok = pick === x.a;
+    h += `<div class="exp ${ok ? "ok" : "no"}"><b>${ok ? "정답" : "오답 · 정답은 " + L[x.a]}</b>${esc(x.e)}</div>
+     <div class="row"><button class="btn pri next" id="nextBtn">${idx + 1 < set.length ? "다음 문제" : "결과 보기"}</button></div>`;
+  }
+  $("#view").innerHTML = h;
+  if (done) $("#nextBtn").focus();
+}
+
+function choose(i) {
+  if (pick !== null || idx >= set.length) return;
+  const x = set[idx];
+  pick = i;
+  seen.add(x.q);
+  if (i === x.a) right++; else wrong.push(x);
+  render();
+}
+function next() { if (pick === null) return; idx++; pick = null; render(); }
+
+function result() {
+  const n = set.length;
+  $("#barI").style.width = "100%";
+  let h = `<div class="meta"><span class="chip">결과</span><span>${esc(label)}</span></div>
+   <div class="big">${right} / ${n}</div><p style="margin:0">${n ? Math.round(right / n * 100) : 0}점 · 틀린 문제 ${wrong.length}개</p>`;
+  if (wrong.length) h += `<ul class="wl">` + wrong.map(x => `<li>${esc(x.q.split("\n")[0])}<small>정답 ${L[x.a]} ${esc(x.c[x.a])}</small></li>`).join("") + `</ul>`;
+  h += `<div class="row">
+   <button class="btn pri" id="reWrong"${wrong.length ? "" : " disabled"}>틀린 문제만 다시 (${wrong.length})</button>
+   <button class="btn" id="reAll">처음부터</button>
+   <button class="btn" id="reMix">섞어서 다시</button></div>`;
+  $("#view").innerHTML = h;
+  $("#reAll").focus();
+}
+
+$("#view").addEventListener("click", e => {
+  const o = e.target.closest(".opt");
+  if (o) return choose(Number(o.dataset.i));
+  const id = e.target.closest("button")?.id;
+  if (id === "nextBtn") next();
+  else if (id === "reWrong") start(wrong.slice(), `틀린 문제 다시 · ${wrong.length}문제`, false);
+  else if (id === "reAll") start(base.slice(), `기본 ${base.length}문제`, true);
+  else if (id === "reMix") start(shuffle(set).map(shuffleChoices), `섞어서 다시 · ${set.length}문제`, false);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea") || !$(".opts,.big")) return;
+  if (/^[1-4]$/.test(e.key)) choose(Number(e.key) - 1);
+  else if (e.key === "Enter" && pick !== null && document.activeElement?.id !== "nextBtn") next();
+});
+$("#updGo").addEventListener("click", () => { if (pending) base = pending; pending = null; start(base.slice(), `기본 ${base.length}문제`, true); });
+
+function info(t) { const n = $("#info"); n.textContent = t; n.hidden = !t; }
+
+/* 새 문제 만들기 */
+function localTen() {
+  const pool = [...base, ...bank];
+  let left = pool.filter(x => !seen.has(x.q));
+  if (left.length < 10) left = pool;
+  return shuffle(left).slice(0, 10).map(shuffleChoices);
+}
+function buildPrompt() {
+  const used = [...base, ...bank].map(x => "- " + x.q.split("\n")[0]).join("\n");
+  return `너는 기계공작법응용 기말고사 출제자다. 아래 [요점정리]만 근거로 4지선다 객관식 10문제를 새로 만든다.
+규칙
+- [이미 낸 문제]와 묻는 내용이 겹치지 않게 한다.
+- 문제 앞에 형식을 붙이고 골고루 섞는다: [빈칸] [모두 고르기] [연결] [개수] [상황] [계산] [역계산] [단위] [함정] [순서] [틀린 것]
+- [모두 고르기]는 문제 안에 줄바꿈으로 ㄱ. ㄴ. ㄷ. ㄹ.을 쓰고 보기는 "ㄱ, ㄴ" 같은 조합으로 한다.
+- 정답 위치 a(0~3)를 골고루 섞는다. 계산은 암산할 수 있는 숫자만 쓴다. 마크다운 기호(**)를 쓰지 않는다.
+- 해설 e 끝에 근거 키워드 번호와 쪽을 괄호로 적는다. 예: (4-12, p.12)
+- sec는 "2장 소성가공", "4장 용접", "5장 열처리" 중 하나.
+JSON만 출력한다: {"questions":[{"sec":"","q":"","c":["","","",""],"a":0,"e":""}]}
+
+[요점정리]
+${NOTES}
+
+[이미 낸 문제]
+${used}`;
+}
+let busy = false;
+$("#genBtn").addEventListener("click", async () => {
+  if (busy) return;
+  if (!sample) { start(localTen(), "새 문제 10개 · 안 푼 문제에서 무작위", false); return; }
+  busy = true; const b = $("#genBtn"); b.disabled = true; b.textContent = "Claude가 문제를 만드는 중…";
+  info("새 문제를 만들고 있어요. 30초쯤 걸릴 수 있어요.");
+  try {
+    const out = await sample.json(buildPrompt(), { cache: false });
+    const got = validList((out && out.questions) || out).map(x => ({ ...x, ai: true }));
+    if (got.length < 1) throw { code: "invalid", message: "쓸 수 있는 문제가 없었어요" };
+    info(got.length < 10 ? `형식에 맞는 ${got.length}문제만 받았어요.` : "");
+    start(got, `AI 새 문제 ${got.length}개`, false);
+    if (canEdit && db) saveToBank(got);
+  } catch (err) {
+    if (err && (err.code === "not_granted")) { sample = null; $("#toolNote").textContent = "새 문제 만들기: 아직 안 푼 문제 10개를 보기 순서를 섞어 냅니다."; }
+    info(err && err.code === "rate_limited" ? "요청이 많아 잠시 뒤에 다시 해 주세요. 대신 안 푼 문제 10개를 냈어요." : "Claude로 문제를 만들지 못해서 안 푼 문제 10개를 대신 냈어요.");
+    start(localTen(), "새 문제 10개 · 안 푼 문제에서 무작위", false);
+  } finally { busy = false; b.disabled = false; b.textContent = "새 문제 만들기"; }
+});
+async function saveToBank(list) {
+  try {
+    const ref = db.doc("quiz/bank");
+    const snap = await ref.get();
+    const cur = snap.exists ? validList(snap.data().items) : bank;
+    await ref.set({ items: [...cur, ...list], updatedAt: Date.now() });
+    info(`만든 문제 ${list.length}개를 문제 은행에 추가했어요.`);
+  } catch { info("문제 은행에 저장하지 못했어요. 지금 풀기는 그대로 됩니다."); }
+}
+
+/* 문제 편집 */
+let draft = [];
+function editor() {
+  const v = $("#view");
+  v.innerHTML = `<div class="meta"><span class="chip">문제 편집</span><span>기본 문제 ${draft.length}개</span></div>
+   <div class="ed" id="ed">${draft.map((x, n) => `
+   <div class="ei" data-n="${n}"><h3>${n + 1}번 <button class="btn sm" data-del="${n}">삭제</button></h3>
+    <label>단원<input type="text" data-f="sec" value="${esc(x.sec)}"></label>
+    <label>문제<textarea data-f="q">${esc(x.q)}</textarea></label>
+    ${x.c.map((t, i) => `<div class="cr"><input type="radio" name="a${n}" value="${i}" aria-label="${L[i]} 정답"${x.a === i ? " checked" : ""}><input type="text" data-c="${i}" value="${esc(t)}" aria-label="보기 ${L[i]}"></div>`).join("")}
+    <label>해설<textarea data-f="e">${esc(x.e)}</textarea></label></div>`).join("")}</div>
+   <div class="sticky row"><button class="btn" id="edAdd">문제 추가</button><button class="btn" id="edCancel">닫기</button><button class="btn pri next" id="edSave">저장</button></div>
+   <p class="msg" id="edMsg"></p>`;
+}
+function readDraft() {
+  return [...document.querySelectorAll(".ei")].map(el => ({
+    sec: el.querySelector('[data-f="sec"]').value.trim(),
+    q: el.querySelector('[data-f="q"]').value.trim(),
+    c: [0, 1, 2, 3].map(i => el.querySelector(`[data-c="${i}"]`).value.trim()),
+    a: Number(el.querySelector('input[type=radio]:checked')?.value ?? -1),
+    e: el.querySelector('[data-f="e"]').value.trim()
+  }));
+}
+$("#editBtn").addEventListener("click", () => { draft = base.map(x => ({ ...x, c: x.c.slice() })); $("#tools").hidden = true; editor(); });
+$("#view").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || !$("#ed")) return;
+  if (t.dataset.del !== undefined) { draft = readDraft(); draft.splice(Number(t.dataset.del), 1); editor(); }
+  else if (t.id === "edAdd") { draft = readDraft(); draft.push({ sec: "", q: "", c: ["", "", "", ""], a: 0, e: "" }); editor(); $(".ei:last-child textarea").focus(); }
+  else if (t.id === "edCancel") { $("#tools").hidden = false; render(); }
+  else if (t.id === "edSave") {
+    draft = readDraft();
+    const bad = draft.map((x, n) => (!x.sec || !x.q || !x.e || x.c.some(c => !c) || x.a < 0) ? n : -1).filter(n => n >= 0);
+    document.querySelectorAll(".ei").forEach((el, n) => el.classList.toggle("bad", bad.includes(n)));
+    const m = $("#edMsg"); m.className = "msg";
+    if (!draft.length) { m.textContent = "문제가 하나도 없어요."; return; }
+    if (bad.length) { m.textContent = `빈 칸이 있어 저장하지 않았어요: ${bad.map(n => n + 1 + "번").join(", ")}`; document.querySelector(".ei.bad").scrollIntoView({ block: "center" }); return; }
+    const dup = draft.findIndex(x => new Set(x.c).size !== 4);
+    if (dup >= 0) { m.textContent = `${dup + 1}번 문제에 같은 보기가 있어요.`; return; }
+    t.disabled = true; m.textContent = "저장 중…";
+    try { await db.doc("quiz/questions").set({ items: draft, updatedAt: Date.now() }); m.className = "msg okm"; m.textContent = `${draft.length}문제를 저장했어요.`; }
+    catch { m.textContent = "저장하지 못했어요. 편집 권한이 있는지 확인해 주세요."; }
+    t.disabled = false;
+  }
+});
+
+/* 공유 데이터 */
+function applyBase(list) {
+  if (!list.length || JSON.stringify(list) === JSON.stringify(base)) return;
+  if (fresh() && !$("#ed")) { base = list; start(base.slice(), `기본 ${base.length}문제`, true); }
+  else { pending = list; $("#upd").hidden = false; }
+}
+async function cap(name) { try { return window.claude ? await window.claude.use(name) : null; } catch { return null; } }
+(async () => {
+  [db, user, sample] = await Promise.all([cap("db"), cap("user"), cap("sample")]);
+  if (sample) $("#toolNote").textContent = "새 문제 만들기: Claude가 요점정리를 보고 새 문제 10개를 만듭니다. 안 되면 안 푼 문제 10개를 냅니다.";
+  if (user) { try { canEdit = !!(await user.canEdit()); } catch {} }
+  if (!db) return;
+  if (canEdit) $("#editBtn").hidden = false;
+  const timer = setTimeout(() => info("공유 문제를 불러오지 못해 기본 문제로 풀고 있어요."), 10000);
+  db.doc("quiz/questions").onSnapshot(s => {
+    clearTimeout(timer); info("");
+    if (s.exists) applyBase(validList(s.data().items));
+  }, () => { clearTimeout(timer); });
+  db.doc("quiz/bank").onSnapshot(s => { if (s.exists) bank = validList(s.data().items); }, () => {});
+})();
+
+start(base.slice(), `기본 ${base.length}문제 · 2장 소성가공, 4장 용접, 5장 열처리`, true);
+}
+</script>
+</body>
+</html>
