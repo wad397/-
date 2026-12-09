@@ -19,6 +19,8 @@ def place(items, seed):
 base = place(BASE, 11)
 bank = place(MORE, 22) + place(EXTRA, 33)
 allq = base + bank
+for n, x in enumerate(allq, 1):
+    x["no"] = n  # 문제지 PDF 번호
 
 errs = []
 for i, x in enumerate(allq, 1):

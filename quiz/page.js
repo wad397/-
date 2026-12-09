@@ -14,13 +14,18 @@ function valid(x) {
   if (!q.q || !q.e || c.length !== 4 || c.some(t => !t) || new Set(c).size !== 4) return null;
   if (!Number.isInteger(a) || a < 0 || a > 3) return null;
   if (x.ai) q.ai = true;
+  const no = Number(x.no), pg = Number(x.pg);
+  if (Number.isInteger(no) && no > 0 && no < 1000) q.no = no;
+  if (Number.isInteger(pg) && pg > 0 && pg < 1000) q.pg = pg;
+  if (Array.isArray(x.o) && x.o.length === 4 && [0, 1, 2, 3].every(k => x.o.includes(k))) q.o = x.o.map(Number);
   return q;
 }
 const validList = arr => (Array.isArray(arr) ? arr : []).map(valid).filter(Boolean);
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function shuffleChoices(x) {
   const p = shuffle([0, 1, 2, 3]);
-  return { ...x, c: p.map(i => x.c[i]), a: p.indexOf(x.a) };
+  const o = x.o || [0, 1, 2, 3];
+  return { ...x, c: p.map(i => x.c[i]), a: p.indexOf(x.a), o: p.map(i => o[i]) };
 }
 
 let base = validList(EMBED), bank = [];
@@ -49,7 +54,7 @@ function render() {
   if (idx >= set.length) return result();
   const x = set[idx];
   const done = pick !== null;
-  let h = `<div class="meta"><span class="chip">${esc(x.sec)}</span><span>${idx + 1}번</span></div>
+  let h = `<div class="meta"><span class="chip">${esc(x.sec)}</span><span>${idx + 1}번</span></div>${where(x)}
    <p class="q">${esc(x.q)}</p>`;
   if (x.ai) h += `<p class="ai">AI가 만든 문제예요. 틀린 내용이 있을 수 있으니 교재로 확인하세요.</p>`;
   h += `<ul class="opts">` + x.c.map((t, i) => {
@@ -58,13 +63,19 @@ function render() {
   }).join("") + `</ul>`;
   if (done) {
     const ok = pick === x.a;
-    h += `<div class="exp ${ok ? "ok" : "no"}"><b>${ok ? "정답" : "오답 · 정답은 " + L[x.a]}</b>${esc(x.e)}</div>
+    const sheetAns = moved(x) ? `<span class="sa">문제지 보기 순서로는 ${L[x.o[x.a]]}</span>` : "";
+    h += `<div class="exp ${ok ? "ok" : "no"}"><b>${ok ? "정답" : "오답 · 정답은 " + L[x.a]}</b>${sheetAns}${esc(x.e)}</div>
      <div class="row"><button class="btn pri next" id="nextBtn">${idx + 1 < set.length ? "다음 문제" : "결과 보기"}</button></div>`;
   }
   $("#view").innerHTML = h;
   if (done) $("#nextBtn").focus();
 }
 
+const moved = x => !!(x.no && x.o && x.o.some((v, k) => v !== k));
+function where(x) {
+  if (!x.no) return `<p class="where none">문제지에 없는 새 문제</p>`;
+  return `<p class="where"><span class="pin">문제지 ${x.no}번</span>${x.pg ? `<span>PDF ${x.pg}쪽</span>` : ""}${moved(x) ? `<span class="mv">보기 순서 섞임</span>` : ""}</p>`;
+}
 function choose(i) {
   if (pick !== null || idx >= set.length) return;
   const x = set[idx];
@@ -80,7 +91,7 @@ function result() {
   $("#barI").style.width = "100%";
   let h = `<div class="meta"><span class="chip">결과</span><span>${esc(label)}</span></div>
    <div class="big">${right} / ${n}</div><p style="margin:0">${n ? Math.round(right / n * 100) : 0}점 · 틀린 문제 ${wrong.length}개</p>`;
-  if (wrong.length) h += `<ul class="wl">` + wrong.map(x => `<li>${esc(x.q.split("\n")[0])}<small>정답 ${L[x.a]} ${esc(x.c[x.a])}</small></li>`).join("") + `</ul>`;
+  if (wrong.length) h += `<ul class="wl">` + wrong.map(x => `<li>${x.no ? `<span class="pin">문제지 ${x.no}번${x.pg ? " · " + x.pg + "쪽" : ""}</span> ` : ""}${esc(x.q.split("\n")[0])}<small>정답 ${L[x.a]} ${esc(x.c[x.a])}</small></li>`).join("") + `</ul>`;
   h += `<div class="row">
    <button class="btn pri" id="reWrong"${wrong.length ? "" : " disabled"}>틀린 문제만 다시 (${wrong.length})</button>
    <button class="btn" id="reAll">처음부터</button>
@@ -140,7 +151,7 @@ $("#genBtn").addEventListener("click", async () => {
   info("새 문제를 만들고 있어요. 30초쯤 걸릴 수 있어요.");
   try {
     const out = await sample.json(buildPrompt(), { cache: false });
-    const got = validList((out && out.questions) || out).map(x => ({ ...x, ai: true }));
+    const got = validList((out && out.questions) || out).map(({ no, pg, o, ...x }) => ({ ...x, ai: true }));
     if (got.length < 1) throw { code: "invalid", message: "쓸 수 있는 문제가 없었어요" };
     info(got.length < 10 ? `형식에 맞는 ${got.length}문제만 받았어요.` : "");
     start(got, `AI 새 문제 ${got.length}개`, false);
@@ -167,7 +178,7 @@ function editor() {
   const v = $("#view");
   v.innerHTML = `<div class="meta"><span class="chip">문제 편집</span><span>기본 문제 ${draft.length}개</span></div>
    <div class="ed" id="ed">${draft.map((x, n) => `
-   <div class="ei" data-n="${n}"><h3>${n + 1}번 <button class="btn sm" data-del="${n}">삭제</button></h3>
+   <div class="ei" data-n="${n}"><h3>${n + 1}번${x.no ? ` <small>(문제지 ${x.no}번)</small>` : ""} <button class="btn sm" data-del="${n}">삭제</button></h3>
     <label>단원<input type="text" data-f="sec" value="${esc(x.sec)}"></label>
     <label>문제<textarea data-f="q">${esc(x.q)}</textarea></label>
     ${x.c.map((t, i) => `<div class="cr"><input type="radio" name="a${n}" value="${i}" aria-label="${L[i]} 정답"${x.a === i ? " checked" : ""}><input type="text" data-c="${i}" value="${esc(t)}" aria-label="보기 ${L[i]}"></div>`).join("")}
@@ -177,6 +188,7 @@ function editor() {
 }
 function readDraft() {
   return [...document.querySelectorAll(".ei")].map(el => ({
+    ...(draft[Number(el.dataset.n)]?.no ? { no: draft[Number(el.dataset.n)].no, pg: draft[Number(el.dataset.n)].pg } : {}),
     sec: el.querySelector('[data-f="sec"]').value.trim(),
     q: el.querySelector('[data-f="q"]').value.trim(),
     c: [0, 1, 2, 3].map(i => el.querySelector(`[data-c="${i}"]`).value.trim()),
