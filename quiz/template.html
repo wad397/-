@@ -74,6 +74,9 @@ main{padding:16px max(4vw,12px) 40px}
 .wl small{display:block;color:var(--ok);margin-top:4px}
 .tools{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
 .tools p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.pickr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.pickr .lb{font-size:14px;font-weight:700;margin-right:2px}
+.btn.on{background:var(--omr);border-color:var(--omr);color:#fff}
 .ed{display:grid;gap:14px}
 .ei{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
 .ei.bad{border-color:var(--no);box-shadow:0 0 0 2px var(--nobg)}
@@ -92,15 +95,19 @@ main{padding:16px max(4vw,12px) 40px}
 <body>
 <header><div class="hwrap">
  <h1>기계공작법응용 기말 퀴즈</h1>
- <p class="sub" id="mode">기본 30문제 · 2장 소성가공, 4장 용접, 5장 열처리</p>
+ <p class="sub" id="mode">무작위 20문제 · 전체 100문제 중</p>
  <div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="100"><i id="barI"></i></div>
- <div class="stat"><span id="pos">1 / 30</span><span>정답 <b id="score">0</b></span></div>
+ <div class="stat"><span id="pos">1 / 20</span><span>정답 <b id="score">0</b></span></div>
 </div></header>
 <main>
  <p class="note" id="upd" hidden><span>문제가 업데이트됐어요. 지금 풀던 건 그대로 두고, 원할 때 새 문제로 시작하세요.</span><button class="btn sm" id="updGo">새 문제로 처음부터</button></p>
  <p class="note" id="info" hidden></p>
  <section class="sheet" id="view" aria-live="polite"></section>
  <div class="tools" id="tools">
+  <div class="pickr" id="pickr"><span class="lb">무작위로 풀기</span>
+   <button class="btn sm" data-n="10">10문제</button><button class="btn sm on" data-n="20">20문제</button>
+   <button class="btn sm" data-n="50">50문제</button><button class="btn sm" data-n="100">100문제 전부</button>
+   <button class="btn sm" data-n="base">기본 30 순서대로</button></div>
   <div class="row" style="margin-top:0">
    <button class="btn sm" id="genBtn">새 문제 만들기</button>
    <button class="btn sm" id="editBtn" hidden>문제 편집</button>
@@ -109,6 +116,7 @@ main{padding:16px max(4vw,12px) 40px}
  </div>
 </main>
 <script id="baseData" type="application/json">/*BASE*/</script>
+<script id="bankData" type="application/json">/*BANK*/</script>
 <script id="notesData" type="application/json">/*NOTES*/</script>
 <script>
 {
@@ -141,18 +149,27 @@ function shuffleChoices(x) {
   return { ...x, c: p.map(i => x.c[i]), a: p.indexOf(x.a), o: p.map(i => o[i]) };
 }
 
-let base = validList(EMBED), bank = [];
-let set = [], idx = 0, pick = null, right = 0, wrong = [], label = "", runIsBase = true, pending = null;
+let base = validList(EMBED), bank = validList(JSON.parse($("#bankData").textContent));
+let set = [], idx = 0, pick = null, right = 0, wrong = [], label = "", runKind = "", runN = 20, pending = null, first = [];
 const seen = new Set();
 let db = null, user = null, sample = null, canEdit = false;
 
-function start(list, name, isBase) {
-  set = list; idx = 0; pick = null; right = 0; wrong = []; label = name; runIsBase = !!isBase;
+function start(list, name, kind) {
+  set = list; first = list.slice(); idx = 0; pick = null; right = 0; wrong = []; label = name; runKind = kind || "";
+  document.querySelectorAll("#pickr .btn").forEach(b => b.classList.toggle("on", b.dataset.n === (runKind === "rand" ? String(runN) : runKind)));
   $("#mode").textContent = name;
   $("#upd").hidden = true;
   render();
 }
-const fresh = () => runIsBase && idx === 0 && pick === null;
+const fresh = () => (runKind === "base" || runKind === "rand") && idx === 0 && pick === null;
+const pool = () => [...base, ...bank];
+function startRandom(n) {
+  runN = n;
+  const all = pool(), list = shuffle(all).slice(0, n);
+  start(list, list.length === all.length ? `무작위 전체 ${list.length}문제` : `무작위 ${list.length}문제 · 전체 ${all.length}문제 중`, "rand");
+}
+const startBase = () => start(base.slice(), `기본 ${base.length}문제 · 순서대로`, "base");
+const restartKind = () => runKind === "base" ? startBase() : startRandom(runN);
 
 function head() {
   const n = set.length, done = idx + (pick !== null ? 1 : 0);
@@ -207,7 +224,8 @@ function result() {
   if (wrong.length) h += `<ul class="wl">` + wrong.map(x => `<li>${x.no ? `<span class="pin">문제지 ${x.no}번${x.pg ? " · " + x.pg + "쪽" : ""}</span> ` : ""}${esc(x.q.split("\n")[0])}<small>정답 ${L[x.a]} ${esc(x.c[x.a])}</small></li>`).join("") + `</ul>`;
   h += `<div class="row">
    <button class="btn pri" id="reWrong"${wrong.length ? "" : " disabled"}>틀린 문제만 다시 (${wrong.length})</button>
-   <button class="btn" id="reAll">처음부터</button>
+   <button class="btn" id="reAll">같은 문제 처음부터</button>
+   <button class="btn" id="reNew">${runKind === "rand" ? "새로 무작위 " + runN : "무작위 20"}</button>
    <button class="btn" id="reMix">섞어서 다시</button></div>`;
   $("#view").innerHTML = h;
   $("#reAll").focus();
@@ -218,16 +236,21 @@ $("#view").addEventListener("click", e => {
   if (o) return choose(Number(o.dataset.i));
   const id = e.target.closest("button")?.id;
   if (id === "nextBtn") next();
-  else if (id === "reWrong") start(wrong.slice(), `틀린 문제 다시 · ${wrong.length}문제`, false);
-  else if (id === "reAll") start(base.slice(), `기본 ${base.length}문제`, true);
-  else if (id === "reMix") start(shuffle(set).map(shuffleChoices), `섞어서 다시 · ${set.length}문제`, false);
+  else if (id === "reWrong") start(wrong.slice(), `틀린 문제 다시 · ${wrong.length}문제`);
+  else if (id === "reAll") start(first.slice(), label, runKind);
+  else if (id === "reNew") startRandom(runKind === "rand" ? runN : 20);
+  else if (id === "reMix") start(shuffle(set).map(shuffleChoices), `섞어서 다시 · ${set.length}문제`);
 });
 document.addEventListener("keydown", e => {
   if (e.target.closest("input,textarea") || !$(".opts,.big")) return;
   if (/^[1-4]$/.test(e.key)) choose(Number(e.key) - 1);
   else if (e.key === "Enter" && pick !== null && document.activeElement?.id !== "nextBtn") next();
 });
-$("#updGo").addEventListener("click", () => { if (pending) base = pending; pending = null; start(base.slice(), `기본 ${base.length}문제`, true); });
+$("#updGo").addEventListener("click", () => { if (pending) base = pending; pending = null; restartKind(); });
+$("#pickr").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || $("#ed")) return;
+  if (b.dataset.n === "base") startBase(); else startRandom(Number(b.dataset.n));
+});
 
 function info(t) { const n = $("#info"); n.textContent = t; n.hidden = !t; }
 
@@ -259,7 +282,7 @@ ${used}`;
 let busy = false;
 $("#genBtn").addEventListener("click", async () => {
   if (busy) return;
-  if (!sample) { start(localTen(), "새 문제 10개 · 안 푼 문제에서 무작위", false); return; }
+  if (!sample) { start(localTen(), "새 문제 10개 · 안 푼 문제에서 무작위"); return; }
   busy = true; const b = $("#genBtn"); b.disabled = true; b.textContent = "Claude가 문제를 만드는 중…";
   info("새 문제를 만들고 있어요. 30초쯤 걸릴 수 있어요.");
   try {
@@ -267,12 +290,12 @@ $("#genBtn").addEventListener("click", async () => {
     const got = validList((out && out.questions) || out).map(({ no, pg, o, ...x }) => ({ ...x, ai: true }));
     if (got.length < 1) throw { code: "invalid", message: "쓸 수 있는 문제가 없었어요" };
     info(got.length < 10 ? `형식에 맞는 ${got.length}문제만 받았어요.` : "");
-    start(got, `AI 새 문제 ${got.length}개`, false);
+    start(got, `AI 새 문제 ${got.length}개`);
     if (canEdit && db) saveToBank(got);
   } catch (err) {
     if (err && (err.code === "not_granted")) { sample = null; $("#toolNote").textContent = "새 문제 만들기: 아직 안 푼 문제 10개를 보기 순서를 섞어 냅니다."; }
     info(err && err.code === "rate_limited" ? "요청이 많아 잠시 뒤에 다시 해 주세요. 대신 안 푼 문제 10개를 냈어요." : "Claude로 문제를 만들지 못해서 안 푼 문제 10개를 대신 냈어요.");
-    start(localTen(), "새 문제 10개 · 안 푼 문제에서 무작위", false);
+    start(localTen(), "새 문제 10개 · 안 푼 문제에서 무작위");
   } finally { busy = false; b.disabled = false; b.textContent = "새 문제 만들기"; }
 });
 async function saveToBank(list) {
@@ -334,7 +357,7 @@ $("#view").addEventListener("click", async e => {
 /* 공유 데이터 */
 function applyBase(list) {
   if (!list.length || JSON.stringify(list) === JSON.stringify(base)) return;
-  if (fresh() && !$("#ed")) { base = list; start(base.slice(), `기본 ${base.length}문제`, true); }
+  if (fresh() && !$("#ed")) { base = list; restartKind(); }
   else { pending = list; $("#upd").hidden = false; }
 }
 async function cap(name) { try { return window.claude ? await window.claude.use(name) : null; } catch { return null; } }
@@ -349,10 +372,16 @@ async function cap(name) { try { return window.claude ? await window.claude.use(
     clearTimeout(timer); info("");
     if (s.exists) applyBase(validList(s.data().items));
   }, () => { clearTimeout(timer); });
-  db.doc("quiz/bank").onSnapshot(s => { if (s.exists) bank = validList(s.data().items); }, () => {});
+  db.doc("quiz/bank").onSnapshot(s => {
+    if (!s.exists) return;
+    const next = validList(s.data().items);
+    if (JSON.stringify(next) === JSON.stringify(bank)) return;
+    bank = next;
+    if (runKind === "rand" && fresh() && !$("#ed")) startRandom(runN);
+  }, () => {});
 })();
 
-start(base.slice(), `기본 ${base.length}문제 · 2장 소성가공, 4장 용접, 5장 열처리`, true);
+startRandom(20);
 }
 </script>
 </body>
